@@ -12,7 +12,7 @@ This SLURM plugin simplifies the integration of jobs running in your SLURM clust
    1. On success it stores the encrypted session details on the shared filesystem.
    1. On failure it requeues it to retry later
 1. SLURM ctld then schedules the job to a SLURM compute node which loads the encrypted Juice session details from disk and connects to the agent and runs the workload
-1. SLURM ctld releases the session with the epilog script 
+1. SLURM ctld releases the session with the epilog script
 
 ## Implementation
 The plugin consists of two parts:
@@ -31,7 +31,7 @@ The Epilog script releases the GPUs when the Job is complete.
 ### Download and Compile
 1. Download the Spank plugin and Slurm hooks from this repository.
 2. Use `make` to build the plugin with the version of Slurm you intend to use.
-   
+
 ```bash
 cd spank-plugin
 make
@@ -59,17 +59,25 @@ EpilogSlurmctld=/hooks/juice-epilog.sh
 
 ## Usage
 
-To run a job in using juice the pool to be used must be specified on the SLURM command-line when running `sbatch` or `srun`
+To run a SLURM job using a remote GPU the Juice pool must be specified on the SLURM command-line when running `sbatch` or `srun`
 
 Example:
 ```bash
 srun --juice-pool=test hostname -A
 ```
 
-By default Juice will assign you a single GPU, but you can request additional GPUs by specifying the gpu-count parameter
+By default Juice will assign a single GPU, to request additional GPUs add the `--juice-gpu-count` parameter
 ```bash
 srun --juice-pool=test --juice-gpu-count=2 hostname -A
 ```
 
 **NOTE:**
 You cannot use GPUs from multiple agents, there must be a Juice Agent in the organization that has the required number of GPUs or more.
+
+### GPU Slicing
+
+By default Juice will allocate the entire GPU, to allocate a portion of GPU resources specify the `--juice-vram` parameter
+```bash
+srun --juice-pool=test --juice-vram=1 hostname -A
+```
+This will allocate 1 GiB of VRAM memory and allow others to take additional slices of VRAM.

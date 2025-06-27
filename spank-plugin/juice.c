@@ -12,6 +12,7 @@ static char juice_data[256] = "";
 
 static char juice_pool[64] = "";
 static int juice_num_gpus = 1;
+static int juice_vram = 0;
 
 int juice_init(int argc, char **argv);
 int juice_setenv(spank_t sp, const char* name, const char * value);
@@ -37,6 +38,16 @@ static struct spank_option juice_num_gpus_option = {
     .cb = handle_option_juice_num_gpus
 };
 
+int handle_option_juice_vram(int val, const char *value, int remote);
+static struct spank_option juice_vram_option = {
+    .name = "juice-vram",
+    .arginfo = "<vram>",
+    .usage = "VRAM in GiB",
+    .has_arg = 1,
+    .val = 0,
+    .cb = handle_option_juice_vram
+};
+
 int slurm_spank_init(spank_t sp, int argc, char **argv) {
     int result = 0;
     result = juice_init(argc, argv);
@@ -50,6 +61,11 @@ int slurm_spank_init(spank_t sp, int argc, char **argv) {
     }
 
     result = spank_option_register(sp, &juice_num_gpus_option);
+    if (result != ESPANK_SUCCESS) {
+        return result;
+    }
+
+    result = spank_option_register(sp, &juice_vram_option);
     if (result != ESPANK_SUCCESS) {
         return result;
     }
@@ -107,6 +123,17 @@ int handle_option_juice_num_gpus(__attribute__((unused)) int val, const char *va
         juice_num_gpus = atoi(value);
         if (juice_num_gpus == 0) {
             slurm_error("Invalid gpu count %s", value);
+            return ESPANK_ERROR;
+        }
+    }
+    return ESPANK_SUCCESS;
+}
+
+int handle_option_juice_vram(__attribute__((unused)) int val, const char *value, __attribute__((unused)) int remote) {
+    if (value) {
+        juice_vram = atoi(value);
+        if (juice_vram < 1) {
+            slurm_error("Invalid vram size %s", value);
             return ESPANK_ERROR;
         }
     }
