@@ -42,7 +42,7 @@ make
 
 **plugstack.conf**:
 ```
-juice.so /opt/juice/juice /opt/juice/.data
+required juice.so /opt/juice/juice /opt/juice/.data
 ```
 
 ### Configure the Prolog and Epilog Scripts - slurmctld

@@ -2,9 +2,23 @@
 
 This is a development cluster for working on the SLURM Juice Plugin.
 
-## Starting the cluster
+## Intial set up
+
+### Start the cluster
 
 `docker compose up -d`
+
+### Build the spank plugin and initialize the .data folder
+
+`docker compose exec slurmctld /bin/bash -c 'cd /spank && make'`
+`docker compose exec slurmctld /bin/bash -c 'mkdir /opt/juice/.data && chmod 777 /opt/juice/.data'`
+
+### Restart the cluster
+
+`docker compose down -v`
+`docker compose up -d`
+
+## Using the cluster
 
 Connect to the slurmctld instance to run SLURM commands:
 
